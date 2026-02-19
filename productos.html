@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda - Productos</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-radius: 24px;
+      padding: 40px 48px;
+      margin-bottom: 32px;
+      color: white;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: linear-gradient(to right, #fff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header p {
+      color: #94a3b8;
+      font-size: 1.1rem;
+    }
+
+    /* Barra de búsqueda */
+    .search-section {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+
+    .search-wrapper {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+
+    .search-input input {
+      width: 100%;
+      padding: 16px 20px;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      font-size: 1rem;
+      background: white;
+      transition: all 0.2s;
+      padding-left: 48px;
+    }
+
+    .search-input input:focus {
+      outline: none;
+      border-color: #1e293b;
+      box-shadow: 0 0 0 4px rgba(30, 41, 59, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 1.2rem;
+    }
+
+    .btn-search {
+      background: #1e293b;
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-search:hover {
+      background: #0f172a;
+    }
+
+    .btn-clear {
+      background: white;
+      color: #1e293b;
+      border: 2px solid #e2e8f0;
+      padding: 16px 32px;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-clear:hover {
+      background: #f8fafc;
+      border-color: #1e293b;
+    }
+
+    /* Contador */
+    .product-counter {
+      background: white;
+      padding: 16px 24px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      font-weight: 600;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .counter-badge {
+      background: #1e293b;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      margin-left: 12px;
+    }
+
+    /* Grid de productos */
+    .productos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .producto {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      transition: all 0.3s;
+      border: 1px solid #e2e8f0;
+    }
+
+    .producto:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+      border-color: #1e293b;
+    }
+
+    .producto h3 {
+      font-size: 1.4rem;
+      color: #0f172a;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .precio {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 16px 0;
+    }
+
+    .precio small {
+      font-size: 1rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .descripcion {
+      color: #475569;
+      margin: 16px 0;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      padding: 12px 0;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .id-producto {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      margin-top: 12px;
+    }
+
+    /* Estados */
+    .cargando {
+      text-align: center;
+      padding: 60px;
+      color: #64748b;
+      font-size: 1.1rem;
+      background: white;
+      border-radius: 24px;
+      grid-column: 1 / -1;
+    }
+
+    .error {
+      text-align: center;
+      padding: 60px;
+      color: #ef4444;
+      background: #fee2e2;
+      border-radius: 24px;
+      grid-column: 1 / -1;
+      font-weight: 500;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>✨ Nuestros Productos</h1>
+      <p>Descubre nuestra selección de productos</p>
+    </div>
+
+    <!-- Barra de búsqueda -->
+    <div class="search-section">
+      <div class="search-wrapper">
+        <div class="search-input">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="buscar" placeholder="Buscar productos..." onkeyup="buscarProductos(event)">
+        </div>
+        <button class="btn-search" onclick="buscarProductos()">Buscar</button>
+        <button class="btn-clear" onclick="cargarTodos()">Todos</button>
+      </div>
+    </div>
+
+    <!-- Contador -->
+    <div class="product-counter" id="contador">
+      <span>📦 Productos</span>
+      <span class="counter-badge" id="contadorNumero">0</span>
+    </div>
+
+    <!-- Grid de productos -->
+    <div class="productos-grid" id="productos">
+      <div class="cargando">Cargando productos...</div>
+    </div>
+
+    <footer>
+      Tienda © 2026 - Productos de calidad
+    </footer>
+  </div>
+
+  <script>
+    // Productos de ejemplo
+    const productos = [
+      { id: 1, nombre: 'Laptop Gamer', precio: 15999.99, descripcion: 'RTX 3060, 16GB RAM, 512GB SSD' },
+      { id: 2, nombre: 'Mouse Inalámbrico', precio: 349.50, descripcion: 'Ergonómico, 6 botones, RGB' },
+      { id: 3, nombre: 'Teclado Mecánico', precio: 899.99, descripcion: 'Switches Blue, retroiluminado RGB' },
+      { id: 4, nombre: 'Monitor 24"', precio: 3299.99, descripcion: 'Full HD, 75Hz, IPS Panel' },
+      { id: 5, nombre: 'Audífonos Gaming', precio: 699.99, descripcion: '7.1 Surround, micrófono removible' },
+      { id: 6, nombre: 'Silla Gamer', precio: 4599.99, descripcion: 'Ergonómica, reclinable, soporte lumbar' },
+      { id: 7, nombre: 'Tablet 10"', precio: 4299.99, descripcion: '64GB, WiFi, pantalla retina' },
+      { id: 8, nombre: 'Smartwatch', precio: 2199.99, descripcion: 'Monitor cardíaco, GPS, 5ATM' }
+    ];
+
+    function cargarProductos(filtro = '') {
+      const contenedor = document.getElementById("productos");
+      const contadorNumero = document.getElementById("contadorNumero");
+      
+      contenedor.innerHTML = '<div class="cargando">Cargando productos...</div>';
+      
+      setTimeout(() => {
+        let productosMostrar = productos;
+        
+        if (filtro) {
+          const busqueda = filtro.toLowerCase();
+          productosMostrar = productos.filter(p => 
+            p.nombre.toLowerCase().includes(busqueda) || 
+            p.descripcion.toLowerCase().includes(busqueda)
+          );
+        }
+
+        contenedor.innerHTML = "";
+        contadorNumero.textContent = productosMostrar.length;
+        
+        if (productosMostrar.length === 0) {
+          contenedor.innerHTML = '<div class="error">😕 No se encontraron productos</div>';
+          return;
+        }
+        
+        productosMostrar.forEach(p => {
+          const div = document.createElement("div");
+          div.className = "producto";
+          
+          const precioFormateado = p.precio.toLocaleString('es-MX', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+          
+          div.innerHTML = `
+            <h3>${p.nombre}</h3>
+            <div class="precio">
+              $${precioFormateado} <small>MXN</small>
+            </div>
+            <div class="descripcion">
+              ${p.descripcion}
+            </div>
+            <div class="id-producto">
+              ID: #${p.id}
+            </div>
+          `;
+          contenedor.appendChild(div);
+        });
+      }, 500);
+    }
+
+    function cargarTodos() {
+      document.getElementById("buscar").value = "";
+      cargarProductos('');
+    }
+
+    function buscarProductos(event) {
+      if (event && event.key === "Enter") {
+        // Buscar al presionar Enter
+      }
+      const query = document.getElementById("buscar").value.trim();
+      cargarProductos(query);
+    }
+
+    // Búsqueda en tiempo real
+    let timeoutId;
+    document.getElementById("buscar").addEventListener("input", function() {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        const query = this.value.trim();
+        cargarProductos(query);
+      }, 500);
+    });
+
+    // Cargar productos al iniciar
+    window.onload = function() {
+      cargarTodos();
+    };
+  </script>
+</body>
+</html>
